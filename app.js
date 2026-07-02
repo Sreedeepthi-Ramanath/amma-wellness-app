@@ -7,4 +7,24 @@ plan.monsoon=JSON.parse(JSON.stringify(plan.summer)); plan.winter=JSON.parse(JSO
 let lang=localStorage.getItem("lang")||"en";const med={en:["Sugar tablet before morning breakfast","BP tablet after breakfast","BP tablet after dinner"],kn:["ಬೆಳಗಿನ ತಿಂಡಿಗೆ ಮುಂಚೆ ಶುಗರ್ ಟ್ಯಾಬ್ಲೆಟ್","ತಿಂಡಿಯ ನಂತರ BP ಟ್ಯಾಬ್ಲೆಟ್","ರಾತ್ರಿ ಊಟದ ನಂತರ BP ಟ್ಯಾಬ್ಲೆಟ್"]};const walks={en:["Walk for 10 minutes after lunch","Walk for 10 minutes after dinner"],kn:["ಮಧ್ಯಾಹ್ನದ ಊಟದ ನಂತರ 10 ನಿಮಿಷ ನಡೆ","ರಾತ್ರಿ ಊಟದ ನಂತರ 10 ನಿಮಿಷ ನಡೆ"]};const water=["9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM","8 PM"];
 function season(){let m=new Date().getMonth()+1;return [3,4,5].includes(m)?"summer":[6,7,8,9].includes(m)?"monsoon":"winter"}function saveCheck(id,c){localStorage.setItem(id,c?"true":"false")}function cb(text,id){let c=localStorage.getItem(id)==="true";return `<label class="check-item ${c?"done":""}"><input type="checkbox" ${c?"checked":""} onchange="saveCheck('${id}',this.checked);this.parentElement.classList.toggle('done',this.checked)"><span>${text}</span></label>`}function tr(){document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t[lang][e.dataset.i18n]);document.getElementById("langBtn").textContent=lang==="en"?t.en.kannada:t.kn.english;document.getElementById("notifyBtn").textContent=Notification.permission==="granted"?t[lang].notificationsOn:t[lang].enableNotifications}
 function render(){tr();let now=new Date(),di=now.getDay(),dn=days[di],s=season(),L=t[lang],meals=plan[s][lang][dn],key=`${s}-${dn}`;document.getElementById("greeting").textContent=lang==="kn"?(now.getHours()<12?"ಶುಭೋದಯ ಅಮ್ಮ 💛":now.getHours()<18?"ಶುಭ ಮಧ್ಯಾಹ್ನ ಅಮ್ಮ 🌼":"ಶುಭ ಸಂಜೆ ಅಮ್ಮ 🌙"):(now.getHours()<12?"Good Morning Amma 💛":now.getHours()<18?"Good Afternoon Amma 🌼":"Good Evening Amma 🌙");document.getElementById("seasonLabel").textContent=L[s];document.getElementById("weekdayMessage").textContent=msgs[lang][di];document.getElementById("affirmation").textContent=aff[lang][di%aff[lang].length];document.getElementById("menu").innerHTML=`<div class="meal"><strong>${L.breakfast}</strong>${meals[0]}</div><div class="meal"><strong>${L.snack}</strong>${meals[1]}</div><div class="meal"><strong>${L.lunch}</strong>${meals[2]}</div><div class="meal"><strong>${L.evening}</strong>${meals[3]}</div><div class="meal"><strong>${L.dinner}</strong>${meals[4]}</div>`;document.getElementById("medicines").innerHTML=med[lang].map((m,i)=>cb(m,`${key}-med-${i}`)).join("");document.getElementById("walks").innerHTML=walks[lang].map((w,i)=>cb(w,`${key}-walk-${i}`)).join("");document.getElementById("prep").innerHTML=meals[5].split(";").map((p,i)=>cb(p.trim(),`${key}-prep-${i}`)).join("");document.getElementById("water").innerHTML=water.map((w,i)=>`<label class="water"><input type="checkbox" ${localStorage.getItem(`${key}-water-${i}`)==="true"?"checked":""} onchange="saveCheck('${key}-water-${i}',this.checked)">💧 ${w}</label>`).join("");let tm=plan[s][lang][days[(di+1)%7]];document.getElementById("tomorrow").innerHTML=`<div class="preview"><strong>${lang==="kn"?"ನಾಳೆ":"Tomorrow"}: ${days[(di+1)%7]}</strong><br>${L.breakfast}: ${tm[0]}<br>${L.lunch}: ${tm[2]}<br>${L.dinner}: ${tm[4]}<br>🌙 ${tm[5]}</div>`}
+function isBirthdayMode() {
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const date = today.getDate();
+
+  // Change this to your mother's birthday
+  return month === 7 && date === 2;
+}
+
+function handleBirthdayMode() {
+  const birthdaySection = document.getElementById("birthdayMode");
+  const memorySection = document.getElementById("memories");
+
+  if (!isBirthdayMode()) {
+    birthdaySection.style.display = "none";
+    memorySection.style.display = "none";
+  }
+}
+
+handleBirthdayMode();
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"kn":"en";localStorage.setItem("lang",lang);render()};document.getElementById("notifyBtn").onclick=()=>{if(!("Notification"in window)){alert("Notifications not supported");return}Notification.requestPermission().then(p=>{render();if(p==="granted")new Notification(lang==="kn"?"ನೆನಪುಗಳು ಆನ್ ✅":"Notifications enabled ✅",{body:lang==="kn"?"ಇಂದಿನ ನೆನಪುಗಳು ಸಿದ್ಧ.":"Today's reminders are ready."})})};document.getElementById("resetBtn").onclick=()=>{let prefix=`${season()}-${days[new Date().getDay()]}`;Object.keys(localStorage).forEach(k=>{if(k.startsWith(prefix))localStorage.removeItem(k)});render()};if("serviceWorker"in navigator){navigator.serviceWorker.register("service-worker.js").catch(()=>{})}render();
